@@ -3,21 +3,18 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
-import 'model/produit.dart';
+import 'dao/produit_dao.dart';
+import 'data/base.dart';
 import 'produit_details.dart';
 
 class ProduitBox extends StatelessWidget {
   final Produit produit;
-  final bool selProduit;
-  final VoidCallback delProduit;
-  final ValueChanged<bool?>? onChanged;
+  final ProduitDAO produitDAO;
 
   const ProduitBox({
     super.key,
     required this.produit,
-    required this.selProduit,
-    required this.delProduit,
-    required this.onChanged,
+    required this.produitDAO,
   });
 
   void _openDetails(BuildContext context) {
@@ -31,54 +28,52 @@ class ProduitBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // photo peut être null => on gère proprement
+    final String? photoPath = produit.photo;
+    final bool hasPhoto = photoPath != null && photoPath.isNotEmpty;
+
     return Padding(
       padding: const EdgeInsets.all(10.0),
-      child: InkWell(
-        onTap: () => _openDetails(context),
-        child: Slidable(
-          endActionPane: ActionPane(
-            motion: const StretchMotion(),
-            children: [
-              SlidableAction(
-                onPressed: (_) => delProduit(),
-                icon: Icons.delete,
-                backgroundColor: Colors.red,
-                borderRadius: BorderRadius.circular(45),
-              ),
-            ],
-          ),
+      child: Slidable(
+        endActionPane: ActionPane(
+          motion: const StretchMotion(),
+          children: [
+            SlidableAction(
+              onPressed: (_) => produitDAO.deleteProduitById(produit.id),
+              icon: Icons.delete,
+              backgroundColor: Colors.red,
+              borderRadius: BorderRadius.circular(45),
+            ),
+          ],
+        ),
+        child: InkWell(
+          onTap: () => _openDetails(context),
           child: Container(
-            height: 120,
             decoration: BoxDecoration(
               color: Colors.yellow,
               borderRadius: BorderRadius.circular(45),
             ),
+            height: 120,
             child: Row(
               children: [
-                Checkbox(
-                  value: selProduit,
-                  onChanged: onChanged,
-                ),
+                const SizedBox(width: 10),
                 Center(
-                  child: produit.photo != null &&
-                          produit.photo!.isNotEmpty
+                  child: hasPhoto
                       ? Image.file(
-                          File(produit.photo!),
-                          width: 50,
-                          height: 50,
+                          File(photoPath!), // ici c’est sûr qu’il n’est pas null
+                          width: 100,
+                          height: 100,
                           fit: BoxFit.cover,
                         )
                       : const SizedBox(
-                          width: 50,
-                          height: 50,
+                          width: 100,
+                          height: 100,
                         ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    produit.libelle ?? '',
-                    style: const TextStyle(fontSize: 16),
-                  ),
+                Text(
+                  produit.libelle,
+                  style: const TextStyle(fontSize: 16),
                 ),
               ],
             ),

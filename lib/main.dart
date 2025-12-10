@@ -1,23 +1,31 @@
 import 'package:flutter/material.dart';
+
+import 'data/base.dart';
+import 'dao/produit_dao.dart';
 import 'produits_list.dart';
 
 void main() {
-  runApp(const MainApp());
+  final database = ProduitsDatabase();
+  final produitDAO = ProduitDAO(database);
+
+  runApp(MainApp(produitDAO: produitDAO));
 }
 
 class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+  final ProduitDAO produitDAO;
+
+  const MainApp({super.key, required this.produitDAO});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Produits Drift',
       debugShowCheckedModeBanner: false,
-      title: 'Produits App',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const ProduitsList(),
+      home: ProduitsList(produitDAO: produitDAO),
     );
   }
 }
