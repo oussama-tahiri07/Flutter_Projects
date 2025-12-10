@@ -1,5 +1,6 @@
 // lib/pages/detail_page.dart
 import 'package:flutter/material.dart';
+// ignore: unused_import
 import 'package:latlong2/latlong.dart';
 import '../models/pharmacy.dart';
 

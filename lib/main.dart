@@ -13,7 +13,16 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Pharmacies Map',
-      theme: ThemeData(primarySwatch: Colors.teal),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.red,
+        ),
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+        ),
+        useMaterial3: true,
+        primarySwatch: Colors.deepOrange
+      ),
       debugShowCheckedModeBanner: false,
       initialRoute: '/',
       routes: {
