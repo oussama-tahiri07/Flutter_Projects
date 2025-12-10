@@ -1,31 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart' as auth;
+import 'package:firebase_ui_auth/firebase_ui_auth.dart' as ui_auth;
 
-import 'data/base.dart';
-import 'dao/produit_dao.dart';
-import 'produits_list.dart';
+import 'firebase_options.dart';
+import 'login_ecran.dart';
 
-void main() {
-  final database = ProduitsDatabase();
-  final produitDAO = ProduitDAO(database);
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(MainApp(produitDAO: produitDAO));
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  ui_auth.FirebaseUIAuth.configureProviders([
+    ui_auth.EmailAuthProvider(),
+  ]);
+
+  runApp(const MyApp());
 }
 
-class MainApp extends StatelessWidget {
-  final ProduitDAO produitDAO;
-
-  const MainApp({super.key, required this.produitDAO});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Produits Drift',
+    return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
-      home: ProduitsList(produitDAO: produitDAO),
+      home: LoginEcran(),
     );
   }
 }
