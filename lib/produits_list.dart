@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'model/produit.dart';
 import 'produit_box.dart';
-import 'add_produit.dart';
+import 'add_produit_form.dart';
 
 class ProduitsList extends StatefulWidget {
   const ProduitsList({super.key});
@@ -11,73 +12,50 @@ class ProduitsList extends StatefulWidget {
 }
 
 class _ProduitsListState extends State<ProduitsList> {
-  final List<String> liste = ['1 Produit', '2 Produit', '3 Produit', '4 Produit', '5 Produit'];
-  final List<bool> selection = [];
-  final TextEditingController nomController = TextEditingController();
+  final List<Produit> _liste = [];
+  final List<bool> _selection = [];
 
-  @override
-  void initState() {
-    super.initState();
-    selection.addAll(List<bool>.filled(liste.length, false));
-  }
-
-  // Changement de l’état de sélection
+  // changement de sélection
   void _changeSelected(bool? value, int index) {
     setState(() {
-      selection[index] = value ?? false;
+      _selection[index] = value ?? false;
     });
   }
 
-  // Suppression d’un seul produit
   void _delProduit(int index) {
     setState(() {
-      liste.removeAt(index);
-      selection.removeAt(index);
+      _liste.removeAt(index);
+      _selection.removeAt(index);
     });
   }
 
-  // Exercice : suppression de la sélection
   void _delSelection() {
     setState(() {
-      for (int i = selection.length - 1; i >= 0; i--) {
-        if (selection[i]) {
-          selection.removeAt(i);
-          liste.removeAt(i);
+      for (int i = _selection.length - 1; i >= 0; i--) {
+        if (_selection[i]) {
+          _selection.removeAt(i);
+          _liste.removeAt(i);
         }
       }
     });
   }
 
-  // Affichage de la boîte de dialogue pour l’ajout
-  void _addProduit() {
-    nomController.clear();
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AddProduit(
-          nomController: nomController,
-          onAdd: () {
-            final nom = nomController.text.trim();
-            if (nom.isNotEmpty) {
-              setState(() {
-                liste.add(nom);
-                selection.add(false);
-              });
-            }
-            Navigator.of(context).pop();
-          },
-          onCancel: () {
-            Navigator.of(context).pop();
-          },
-        );
-      },
-    );
+  // appelée par le formulaire quand on enregistre
+  void _saveProduit(Produit produit) {
+    setState(() {
+      _liste.add(produit);
+      _selection.add(false);
+    });
   }
 
-  @override
-  void dispose() {
-    nomController.dispose();
-    super.dispose();
+  // ouvrir la page de formulaire
+  void _openAddProduitForm() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddProduitForm(onSubmit: _saveProduit),
+      ),
+    );
   }
 
   @override
@@ -93,19 +71,23 @@ class _ProduitsListState extends State<ProduitsList> {
           ),
         ],
       ),
-      body: ListView.builder(
-        itemCount: liste.length,
-        itemBuilder: (context, index) {
-          return ProduitBox(
-            nomProduit: liste[index],
-            selProduit: selection[index],
-            onChanged: (value) => _changeSelected(value, index),
-            delProduit: () => _delProduit(index),
-          );
-        },
-      ),
+      body: _liste.isEmpty
+          ? const Center(
+              child: Text('Aucun produit. Cliquez sur + pour ajouter.'),
+            )
+          : ListView.builder(
+              itemCount: _liste.length,
+              itemBuilder: (context, index) {
+                return ProduitBox(
+                  produit: _liste[index],
+                  selProduit: _selection[index],
+                  onChanged: (value) => _changeSelected(value, index),
+                  delProduit: () => _delProduit(index),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _addProduit,
+        onPressed: _openAddProduitForm,
         child: const Icon(Icons.add),
       ),
     );
